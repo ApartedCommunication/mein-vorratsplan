@@ -856,7 +856,16 @@ input,select,textarea,button,a,summary{touch-action:manipulation}
 .grid4,.setg{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:4px 20px 12px;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .grid4::-webkit-scrollbar,.setg::-webkit-scrollbar{display:none}
 .grid4>*,.setg>*{scroll-snap-align:start}
-.setv{height:220px}
+.grid4,.setg{grid-auto-columns:min(78%,300px)}
+.set{background:#fff;border-radius:20px;padding:16px 16px 18px;gap:4px;box-shadow:0 1px 0 var(--line)}
+.setv{height:170px;margin-bottom:10px;justify-content:flex-start}
+.setv .num{font-size:118px;right:2%;top:-6px}
+.setv .num small{font-size:24px;margin-top:-10px}
+.setv img{height:140px;max-width:70%;margin:0}
+.set h3{font-size:26px}
+.set .pr{font-size:26px;margin:4px 0 2px}
+.set .gp{font-size:12px;margin-bottom:10px}
+.set .btn{min-height:44px;width:100%}
 .calc2{padding:48px 0}
 .cgrid{gap:24px}
 .qp{gap:8px}
