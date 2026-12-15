@@ -918,6 +918,66 @@ footer.f2{margin-top:56px;font-size:14px}
 .hl2>a,.shopdd summary{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.hd2{transition:none}}
+@media(max-width:600px){
+/* Produktlisten (Kategorie, Alle Artikel, Merkzettel): kompakte Zeilen statt Riesenkarten */
+.grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.grid>.card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 14px;padding:12px;align-items:start}
+.grid>.card>a{grid-row:1;grid-column:1}
+.grid>.card .ph{width:104px;height:104px;aspect-ratio:auto}
+.grid>.card .badges{top:112px;left:12px;width:104px;align-items:center}
+.grid>.card .bdg{font-size:10px;padding:2px 6px}
+.grid>.card .heart{top:6px;right:6px;width:44px;height:44px;background:transparent}
+.grid>.card .bd{grid-row:1;grid-column:2;padding:0;gap:2px}
+.grid>.card .br{padding-right:34px;font-size:11px}
+.grid>.card .nm{min-height:0;font-size:14px;padding-right:30px}
+.grid>.card .price{font-size:22px;margin-top:2px}
+.grid>.card .gp{min-height:0;font-size:11px;line-height:1.35}
+.grid>.card .gp .gpu{display:inline;margin-right:4px}
+.grid>.card .dlv{min-height:0;margin:2px 0 8px;font-size:12px}
+.grid>.card .add{min-height:40px;font-size:14px;margin-top:0}
+/* Produktseite: großes Bild oben, Vorschaubilder als Reihe darunter */
+.gal{display:flex!important;flex-direction:column;gap:10px}
+.gal #mainimg{order:1;width:100%}
+.gal #mainimg .ph{aspect-ratio:1;max-height:300px;margin:0 auto}
+.gal .thumbs{order:2;display:flex!important;flex-direction:row;gap:8px}
+.gal .thumbs button{width:60px;height:60px;flex:0 0 60px}
+/* Rechner: schlanke Leiste unten */
+.wzf{padding:10px 10px 10px 16px;gap:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:18px}
+.wzft{min-width:0}
+.wzft small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.wzft b{font-size:24px;line-height:1.05}
+.wzfb{gap:6px;flex-shrink:0}
+.wzfb .btn{min-height:46px;padding:0 16px;font-size:15px;white-space:nowrap}
+.wzfb .btn.s[data-nav="-1"]{width:46px;padding:0;font-size:0;justify-content:center}
+.wzfb .btn.s[data-nav="-1"]::before{content:"←";font-size:20px}
+/* Rechner-Ergebnis: Kennzahlen kompakt */
+.wzk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wzk>div{padding:10px 10px;border-radius:14px}
+.wzk>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;padding:14px 16px}
+.wzk>div:first-child small{grid-column:1/-1}
+.wzk b{font-size:20px}
+.wzk>div:first-child b{font-size:30px}
+.wzk small,.wzk span{display:block;font-size:11px;line-height:1.3}
+.wzk b{margin:4px 0 2px}
+/* Rechner-Ergebnis: Artikelzeilen mit Platz für den Namen */
+.wz .it{grid-template-columns:22px 48px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 12px;align-items:center}
+.wz .it>input{grid-row:1/3}
+.wz .it .ph{grid-row:1/3;width:48px;height:48px}
+.wz .it .n{grid-column:3/5;font-size:14px;line-height:1.3}
+.wz .it .q{grid-column:3;font-size:13px;color:var(--mut)}
+.wz .it .pr{grid-column:4;text-align:right;font-weight:700}
+.wz details.cat summary b{font-size:21px}
+.wzh3{font-size:24px;margin:24px 0 10px}
+.wzl{font-size:16px;margin-bottom:18px}
+}
+@media(max-width:360px){
+.wzf{padding:8px 8px 8px 12px;gap:8px}
+.wzft small{display:none}
+.wzft b{font-size:20px;white-space:nowrap}
+.wzfb .btn{padding:0 12px;font-size:14px}
+.wzfb .btn.s[data-nav="-1"]{width:42px}
+.wzk b{font-size:17px}
+}
 </style>
 <script>
 (()=>{const h=document.querySelector('.hd2');if(!h)return;let y=scrollY,t=false;
