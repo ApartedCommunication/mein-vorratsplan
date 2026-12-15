@@ -850,5 +850,27 @@ input,select,textarea,button,a,summary{touch-action:manipulation}
 #fsort,input,select,textarea{font-size:16px}
 }
 @media(max-width:380px){.hrow{padding:0 14px;gap:8px}.hr2{gap:0}.logo .lg{height:34px}}
-</style></body>
+</style><style id="mobile-calm">
+/* Mobil entzerren: Karten als Wischreihe statt gequetschter 2er-Raster, ruhigere Vorteile, Kopf weicht beim Runterscrollen */
+@media(max-width:600px){
+.grid4,.setg{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:4px 20px 12px;scroll-padding-inline:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.grid4::-webkit-scrollbar,.setg::-webkit-scrollbar{display:none}
+.grid4>*,.setg>*{scroll-snap-align:start}
+.setv{height:220px}
+.prow{gap:22px 12px;padding:30px 20px}
+.pk2a{font-size:23px}
+.pk2b{font-size:15px;margin-top:5px}
+}
+@media(max-width:900px){
+.hd2{transition:transform .25s ease}
+.hd2.away{transform:translateY(-100%)}
+}
+@media(prefers-reduced-motion:reduce){.hd2{transition:none}}
+</style>
+<script>
+(()=>{const h=document.querySelector('.hd2');if(!h)return;let y=scrollY,t=false;
+addEventListener('scroll',()=>{if(t)return;t=true;requestAnimationFrame(()=>{const n=scrollY,open=h.querySelector('details[open]')||h.contains(document.activeElement)&&document.activeElement.matches('input');
+if(innerWidth>900||open||n<140||n<y-4)h.classList.remove('away');else if(n>y+4)h.classList.add('away');y=n;t=false})},{passive:true});
+addEventListener('hashchange',()=>h.classList.remove('away'));})();
+</script></body>
 </html>
