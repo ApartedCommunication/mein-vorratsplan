@@ -857,9 +857,11 @@ input,select,textarea,button,a,summary{touch-action:manipulation}
 .grid4::-webkit-scrollbar,.setg::-webkit-scrollbar{display:none}
 .grid4>*,.setg>*{scroll-snap-align:start}
 .setv{height:220px}
-.prow{gap:22px 12px;padding:30px 20px}
-.pk2a{font-size:23px}
-.pk2b{font-size:15px;margin-top:5px}
+.prow{gap:10px;padding:24px 20px 18px}
+.pk2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:108px;padding:16px 8px;border-radius:16px;background:rgba(0,0,0,.1)}
+.pk2a{font-size:clamp(22px,6vw,28px)}
+.pk2b{font-size:clamp(14px,3.8vw,17px);margin-top:0;transform:none;border-radius:4px}
+.bbkhint{font-size:14px;line-height:1.5;padding-bottom:24px}
 }
 @media(max-width:900px){
 .hd2{transition:transform .25s ease}
