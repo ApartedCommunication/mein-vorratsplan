@@ -14,10 +14,17 @@ Bundesamts für Bevölkerungsschutz und Katastrophenhilfe (BBK).
 - Warenkorb und Merkzettel (im Browser gespeichert)
 - Ratgeber mit vier Artikeln, Seiten „Was ist das BBK?“ und „Notfall-Apotheke“
 
+## Shop-Backend
+
+Im Ordner `server/` liegt der eigene Shop-Server für den Dropshipping-Betrieb: Preise, Kasse, Aufteilung der
+Bestellungen auf Lieferanten und die Verwaltung unter `/admin`. Anleitung in [server/README.md](server/README.md).
+Ohne laufenden Server (z. B. auf GitHub Pages) bleibt die Seite ein Prototyp: Es wird nichts bestellt.
+
 ## Aufbau
 
 ```
 index.html   Die komplette Seite (HTML, CSS, JavaScript in einer Datei)
+server/      Shop-Backend (Node.js, SQLite, Stripe), Verwaltung unter /admin
 obj/         Freigestellte Produktbilder (WebP)
 life/        Lifestyle-Fotos (JPG)
 fotos/       Keyvisual

@@ -1,0 +1,13 @@
+{
+  "name": "mein-vorratsplan-server",
+  "private": true,
+  "type": "module",
+  "description": "Shop-Backend für Mein Vorratsplan (Dropshipping)",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "DEV_FAKE_PAYMENTS=1 node --disable-warning=ExperimentalWarning --watch server.js",
+    "seed": "node --disable-warning=ExperimentalWarning seed.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  }
+}

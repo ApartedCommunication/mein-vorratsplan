@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mein Vorratsplan – Verwaltung</title>
+<style>
+:root{--bg:#F7F3EA;--card:#fff;--ink:#121212;--mut:#6B6458;--line:#E6DFD0;--red:#E8462F;--yel:#F2B705;--grn:#1F8A4C;--r:14px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}
+header{display:flex;align-items:center;gap:20px;padding:12px 24px;background:#121212;color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header b{font-size:17px;margin-right:12px}header nav{display:flex;gap:4px;flex-wrap:wrap}
+header nav a{padding:7px 12px;border-radius:99px;text-decoration:none;font-weight:600;font-size:14px}
+header nav a.on{background:#fff;color:#121212}header .out{margin-left:auto;background:none;border:1px solid #555;color:#ccc;border-radius:99px;padding:6px 12px;cursor:pointer}
+main{max-width:1240px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 18px}h2{font-size:18px;margin:28px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:var(--r);padding:16px}.kpi small{color:var(--mut);display:block}.kpi b{font-size:26px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.todo{display:flex;flex-direction:column;gap:8px}
+.ti{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;border-left:5px solid var(--yel)}
+.ti.rot{border-left-color:var(--red)}.ti span{flex:1}.ti a{font-weight:600}
+.ok{padding:18px;background:var(--card);border-radius:12px;color:var(--grn);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#FBF8F1}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.click{cursor:pointer}tr.click:hover td{background:#FBF8F1}
+.tw{overflow-x:auto;border-radius:var(--r)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#EEE8DA;white-space:nowrap}
+.pill.rot,.pill.problem,.pill.storniert{background:#FBE0DB;color:#A52714}.pill.gelb,.pill.offen,.pill.wartet_zahlung,.pill.gesendet{background:#FCEFC4;color:#7A5800}
+.pill.gruen,.pill.versendet,.pill.bestaetigt{background:#D9F0E2;color:#11693A}.pill.in_arbeit,.pill.bezahlt,.pill.teilversendet{background:#DCE8FB;color:#1C4E9A}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#aaa;vertical-align:middle}.dot.rot{background:var(--red)}.dot.gelb{background:var(--yel)}.dot.gruen{background:var(--grn)}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:99px;padding:8px 14px;background:#121212;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.s,.btn.s{background:#fff;color:#121212;border:1px solid var(--line)}button.r{background:var(--red)}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+input.sm{width:90px}textarea{width:100%;min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}.sm{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid2{grid-template-columns:1fr}main{padding:16px}}
+.ful{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.ful h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ev{font-size:13px;color:var(--mut);margin:0;padding-left:18px}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}form.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#121212;color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:9}
+.login{max-width:360px;margin:12vh auto;background:#fff;padding:28px;border-radius:var(--r)}.login input{width:100%;margin:10px 0}
+dialog{border:0;border-radius:var(--r);max-width:720px;width:92vw}dialog::backdrop{background:rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<header id="hd" hidden><b>Vorratsplan · Verwaltung</b><nav>
+<a href="#heute">Heute</a><a href="#bestellungen">Bestellungen</a><a href="#produkte">Produkte</a><a href="#lieferanten">Lieferanten</a><a href="#postausgang">Postausgang</a>
+</nav><button class="out" id="logout">Abmelden</button></header>
+<main id="app"></main>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const eur=c=>c==null?'–':(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=s=>s?new Date(s.replace(' ','T')+'Z').toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'–';
+const ST={wartet_zahlung:'Wartet auf Zahlung',bezahlt:'Bezahlt',in_arbeit:'In Arbeit',teilversendet:'Teilweise versendet',versendet:'Versendet',storniert:'Storniert',
+  offen:'Noch nicht gesendet',gesendet:'An Lieferant gesendet',bestaetigt:'Bestätigt',problem:'Problem',gruen:'Läuft',gelb:'Beobachten',rot:'Problem',grau:'Inaktiv'};
+const pill=s=>`<span class="pill ${s}">${ST[s]||s}</span>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2600)}
+async function api(path,opt={}){
+  const r=await fetch('/admin/api/'+path,{method:opt.body!==undefined||opt.method?opt.method||'POST':'GET',headers:typeof opt.body==='string'?{'content-type':'text/plain'}:{'content-type':'application/json'},body:opt.body===undefined?undefined:typeof opt.body==='string'?opt.body:JSON.stringify(opt.body)});
+  const j=r.headers.get('content-type')?.includes('json')?await r.json():await r.text();
+  if(r.status===401&&path!=='login'){showLogin();throw new Error('login')}
+  if(!r.ok){toast(j.error||'Fehler');throw new Error(j.error)}
+  return j;
+}
+const act=async(path,body={},msg='Gespeichert')=>{await api(path,{body});toast(msg);route()};
+
+function showLogin(){$('#hd').hidden=true;app.innerHTML=`<form class="login" id="lf"><h1>Anmelden</h1><p class="mut sm">Verwaltung von Mein Vorratsplan</p><input type="password" id="pw" placeholder="Passwort" autocomplete="current-password" required><button style="width:100%">Anmelden</button></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();try{await api('login',{body:{password:$('#pw').value}});route()}catch{}}}
+$('#logout').onclick=async()=>{await api('logout',{body:{}});showLogin()};
+
+// ---------- Heute ----------
+async function heute(){
+  const d=await api('dashboard');
+  app.innerHTML=`<h1>Heute</h1><div class="kpis">
+   <div class="kpi"><small>Offene Bestellungen</small><b>${d.kpi.offen}</b></div>
+   <div class="kpi"><small>Wartet auf Zahlung</small><b>${d.kpi.wartetZahlung}</b></div>
+   <div class="kpi"><small>Umsatz 7 Tage</small><b>${eur(d.kpi.umsatz7)}</b><small>${d.kpi.bestellungen7} Bestellungen</small></div>
+   <div class="kpi"><small>Marge 7 Tage (netto)</small><b>${eur(d.kpi.marge7)}</b></div></div>
+  <h2>Braucht deine Aufmerksamkeit (${d.todo.length})</h2>
+  ${d.todo.length?`<div class="todo">${d.todo.map(t=>`<div class="ti ${t.level}"><span>${esc(t.text)}</span>${t.action?.send?`<button data-send="${t.action.send}">Jetzt senden</button>`:''}<a href="${t.link}">Ansehen →</a></div>`).join('')}</div>`:'<div class="ok">✓ Alles erledigt. Nichts wartet auf dich.</div>'}
+  <h2>Lieferanten</h2>${supTable(d.suppliers)}`;
+  app.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>act(`fulfillments/${b.dataset.send}/send`,{},'Lieferauftrag gesendet'));
+}
+const supTable=rows=>`<div class="tw"><table><tr><th></th><th>Lieferant</th><th>Art</th><th class="n">Artikel</th><th class="n">Offen</th><th class="n">Probleme</th><th class="n">Pünktlich (30 T.)</th><th class="n">Ø Tage bis Versand</th><th>Bestand abgeglichen</th></tr>
+ ${rows.map(s=>`<tr class="click" data-href="#lieferant-${s.id}"><td><span class="dot ${s.ampel}" title="${ST[s.ampel]}"></span></td><td><b>${esc(s.name)}</b>${s.email?'':'<br><span class="sm" style="color:var(--red)">Keine Bestell-E-Mail</span>'}</td><td>${s.kind==='kern'?'Kernvorrat':'Partner'}</td><td class="n">${s.artikel}</td><td class="n">${s.offen||0}</td><td class="n">${s.probleme||0}</td><td class="n">${s.versendet?Math.round(s.puenktlich/s.versendet*100)+' %':'–'}</td><td class="n">${s.tage!=null?s.tage.toFixed(1):'–'}</td><td>${dt(s.feed_synced_at)}</td></tr>`).join('')}</table></div>`;
+
+// ---------- Bestellungen ----------
+async function bestellungen(){
+  const p=new URLSearchParams(location.hash.split('?')[1]||'');
+  const rows=await api('orders?'+p);
+  app.innerHTML=`<h1>Bestellungen</h1><form class="row" id="flt" style="margin-bottom:14px"><select name="status"><option value="">Alle Status</option>${['wartet_zahlung','in_arbeit','teilversendet','versendet','storniert'].map(s=>`<option value="${s}" ${p.get('status')===s?'selected':''}>${ST[s]}</option>`).join('')}</select><input name="q" placeholder="Nummer, Name oder E-Mail" value="${esc(p.get('q')||'')}"><button class="s">Filtern</button></form>
+  ${rows.length?`<div class="tw"><table><tr><th>Nummer</th><th>Datum</th><th>Kundin</th><th>Status</th><th class="n">Pakete</th><th class="n">Summe</th><th class="n">Marge</th><th>Zahlung</th></tr>
+  ${rows.map(o=>`<tr class="click" data-href="#bestellung-${o.number}"><td><b>${o.number}</b>${o.probleme?' <span class="pill rot">Problem</span>':''}</td><td>${dt(o.created_at)}</td><td>${esc(o.kunde)}<br><span class="sm mut">${esc(o.email)}</span></td><td>${pill(o.status)}</td><td class="n">${o.lieferungen}</td><td class="n">${eur(o.total_cents)}</td><td class="n">${o.marge?`${eur(o.marge.cents)}<br><span class="sm mut">${o.marge.pct.toFixed(0)} %</span>`:'–'}</td><td>${esc(o.payment_method)}</td></tr>`).join('')}</table></div>`:'<div class="ok" style="color:var(--mut)">Noch keine Bestellungen.</div>'}`;
+  $('#flt').onsubmit=e=>{e.preventDefault();const f=new URLSearchParams(new FormData(e.target));[...f.keys()].forEach(k=>!f.get(k)&&f.delete(k));location.hash='bestellungen?'+f}
+}
+async function bestellung(no){
+  const d=await api('orders/'+no), o=d.order, a=o.address;
+  app.innerHTML=`<p><a href="#bestellungen">← Alle Bestellungen</a></p><h1>${o.number} ${pill(o.status)}</h1>
+  <div class="grid2"><div class="card"><b>Kundin</b><p style="margin:6px 0 0">${esc(a.vn)} ${esc(a.nn)}<br>${esc(a.st)}${a.az?'<br>'+esc(a.az):''}<br>${esc(a.pl)} ${esc(a.or)}<br><span class="mut">${esc(o.email)}${o.phone?' · '+esc(o.phone):''}</span></p></div>
+  <div class="card"><b>Zahlung</b><p style="margin:6px 0 0">${esc(o.payment_method)} · ${o.shipping_method==='exp'?'Express':'Standard'}<br>Bestellt ${dt(o.created_at)}${o.paid_at?` · bezahlt ${dt(o.paid_at)}`:''}<br>
+   Summe <b>${eur(o.total_cents)}</b>${o.discount_cents?` (Paketrabatt ${eur(o.discount_cents)})`:''} · Versand ${eur(o.shipping_cents)}<br>
+   ${d.marge?`Marge netto <b>${eur(d.marge.cents)}</b> (${d.marge.pct.toFixed(0)} %) · Kosten ${eur(d.marge.cost)}`:'<span class="mut">Marge nach Zahlung</span>'}</p>
+   <div class="row" style="margin-top:10px">${o.status==='wartet_zahlung'?'<button id="paid">Zahlung erhalten</button>':''}${!['versendet','storniert'].includes(o.status)?'<button class="s" id="cancel">Stornieren</button>':''}</div></div></div>
+  <h2>Lieferaufträge</h2>${d.fulfillments.length?d.fulfillments.map(f=>fulCard(f,d.items.filter(i=>i.supplier_id===f.supplier_id))).join(''):'<p class="mut">Entstehen, sobald die Zahlung da ist.</p>'}
+  <h2>Positionen</h2><div class="tw"><table><tr><th>Artikel</th><th class="n">Menge</th><th class="n">VK</th><th>Lieferant</th><th class="n">EK gesamt</th></tr>${d.items.map(i=>`<tr><td>${esc(i.name)}${i.in_pack?' <span class="pill">Paket</span>':''}</td><td class="n">${i.qty}</td><td class="n">${eur(i.line_cents)}</td><td>${esc(i.supplier||'–')}<br><span class="sm mut">${esc(i.supplier_sku||'')}</span></td><td class="n">${i.cost_cents?eur(i.cost_cents):'–'}</td></tr>`).join('')}</table></div>
+  <h2>Verlauf</h2><ul class="ev">${d.events.map(e=>`<li>${dt(e.at)} · ${esc(e.text)}</li>`).join('')}</ul>`;
+  $('#paid')&&($('#paid').onclick=()=>confirm('Zahlungseingang bestätigen? Danach werden die Lieferaufträge angelegt.')&&act(`orders/${no}/paid`,{},'Als bezahlt markiert'));
+  $('#cancel')&&($('#cancel').onclick=()=>{const r=prompt('Bestellung stornieren. Grund?');if(r!==null)act(`orders/${no}/cancel`,{reason:r},'Storniert')});
+  app.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>fulAction(b.dataset.fa,+b.dataset.id));
+}
+const fulCard=(f,items)=>`<div class="ful"><h3>${esc(f.supplier)} ${pill(f.status)} <span class="sm mut" style="font-weight:400">Versand bis ${dt(f.due_at)}</span></h3>
+  <p class="sm" style="margin:0 0 8px">${items.map(i=>`${i.qty} × ${esc(i.name)}`).join(' · ')}</p>
+  ${f.tracking?`<p class="sm" style="margin:0 0 8px">Sendung: <b>${esc(f.carrier||'')} ${esc(f.tracking)}</b></p>`:''}${f.note?`<p class="sm" style="margin:0 0 8px;color:var(--red)">${esc(f.note)}</p>`:''}
+  <div class="row">${['offen','problem'].includes(f.status)?`<button data-fa="send" data-id="${f.id}">An Lieferanten senden</button>`:''}
+  <button class="s" data-fa="doc" data-id="${f.id}">Auftrag ansehen</button><a class="btn s" href="/admin/api/fulfillments/${f.id}/doc?csv=1">CSV</a>
+  ${f.status==='gesendet'?`<button class="s" data-fa="bestaetigt" data-id="${f.id}">Bestätigt</button>`:''}
+  ${['offen','gesendet','bestaetigt','problem'].includes(f.status)?`<button class="s" data-fa="versendet" data-id="${f.id}">Versendet …</button><button class="s" data-fa="problem" data-id="${f.id}">Problem …</button>`:''}</div></div>`;
+async function fulAction(a,id){
+  if(a==='send')return act(`fulfillments/${id}/send`,{},'Lieferauftrag gesendet');
+  if(a==='doc'){const d=await api(`fulfillments/${id}/doc`);const g=$('#dlg');g.innerHTML=`<h2 style="margin-top:0">${esc(d.subject)}</h2><p class="sm mut">An: ${esc(d.to||'keine E-Mail hinterlegt')}</p><textarea readonly>${esc(d.text)}</textarea><div class="row" style="margin-top:10px"><button id="cp">Text kopieren</button><button class="s" onclick="dlg.close()">Schließen</button></div>`;g.showModal();$('#cp').onclick=()=>{navigator.clipboard.writeText(d.text);toast('Kopiert')};return}
+  if(a==='bestaetigt')return act(`fulfillments/${id}`,{status:'bestaetigt'});
+  if(a==='versendet'){const t=prompt('Sendungsnummer');if(!t)return;const c=prompt('Versanddienst','DHL');return act(`fulfillments/${id}`,{status:'versendet',tracking:t,carrier:c||''},'Als versendet markiert, Kundin wird informiert')}
+  if(a==='problem'){const n=prompt('Was ist das Problem?');if(n)return act(`fulfillments/${id}`,{status:'problem',note:n})}
+}
+
+// ---------- Produkte ----------
+async function produkte(focus){
+  const d=await api('products');const off={};d.offers.forEach(o=>(off[o.product_id]??=[]).push(o));
+  const cats=[...new Set(d.products.map(p=>p.category))];
+  app.innerHTML=`<h1>Produkte</h1><div class="row" style="margin-bottom:14px"><input id="pq" placeholder="Produkt suchen"><select id="pc"><option value="">Alle Kategorien</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><span class="mut sm">VK inkl. MwSt. · EK netto · Marge netto beim Hauptlieferanten</span></div>
+  <div class="tw"><table id="pt"><tr><th>Produkt</th><th class="n">VK</th><th class="n">MwSt.</th><th class="n">EK</th><th class="n">Marge</th><th class="n">Bestand</th><th>Lieferant</th><th>Aktiv</th><th></th></tr>
+  ${d.products.map(p=>{const o=off[p.id]||[],m=o[0],net=p.price_cents/(1+p.vat_rate/100),mg=m?(net-m.cost_cents)/net*100:null,stock=o.reduce((s,x)=>s+x.stock,0);
+   return`<tr id="produkt-${p.id}" data-cat="${esc(p.category)}" data-s="${esc((p.name+' '+p.id).toLowerCase())}"><td><b>${esc(p.name)}</b><br><span class="sm mut">${esc(p.category)} · ${p.id}</span></td>
+   <td class="n"><input class="sm" type="number" step="0.01" min="0" value="${(p.price_cents/100).toFixed(2)}" data-price="${p.id}"></td><td class="n">${p.vat_rate} %</td><td class="n">${m?eur(m.cost_cents):'–'}</td>
+   <td class="n" style="color:${mg==null||mg<15?'var(--red)':'inherit'}">${mg==null?'–':mg.toFixed(0)+' %'}</td><td class="n" style="color:${stock<5?'var(--red)':'inherit'}">${stock}</td>
+   <td>${o.map(x=>`<span class="sm">${x.priority}. ${esc(x.supplier)}</span>`).join('<br>')||'<span style="color:var(--red)">keiner</span>'}</td>
+   <td><input type="checkbox" data-act="${p.id}" ${p.active?'checked':''}></td><td><button class="s" data-off="${p.id}">Lieferanten</button></td></tr>`}).join('')}</table></div>`;
+  const filt=()=>{const q=$('#pq').value.toLowerCase(),c=$('#pc').value;app.querySelectorAll('#pt tr[data-s]').forEach(r=>r.hidden=!(r.dataset.s.includes(q)&&(!c||r.dataset.cat===c)))};
+  $('#pq').oninput=filt;$('#pc').onchange=filt;
+  app.querySelectorAll('[data-price]').forEach(i=>i.onchange=()=>act('products/'+i.dataset.price,{price_cents:Math.round(parseFloat(i.value)*100)},'Preis gespeichert, gilt sofort im Shop'));
+  app.querySelectorAll('[data-act]').forEach(i=>i.onchange=()=>act('products/'+i.dataset.act,{active:i.checked},i.checked?'Im Shop sichtbar':'Im Shop ausgeblendet'));
+  app.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>offerDlg(b.dataset.off,off[b.dataset.off]||[],d.suppliers,d.products.find(p=>p.id===b.dataset.off)));
+  if(focus){const r=$('#produkt-'+focus);r&&(r.scrollIntoView({block:'center'}),r.style.outline='2px solid var(--red)')}
+}
+function offerDlg(pid,offers,sups,p){const g=$('#dlg');
+  g.innerHTML=`<h2 style="margin-top:0">${esc(p.name)}: Lieferanten</h2><p class="sm mut">Priorität 1 = Hauptlieferant. Hat er zu wenig Bestand, springt der nächste ein.</p>
+  ${offers.map(o=>`<div class="row" style="margin-bottom:8px"><b style="min-width:150px">${o.priority}. ${esc(o.supplier)}</b><span class="sm">${esc(o.supplier_sku)} · EK ${eur(o.cost_cents)} · Bestand ${o.stock} · ${dt(o.updated_at)}</span><button class="s" data-del="${o.id}">Entfernen</button></div>`).join('')||'<p>Noch kein Lieferant.</p>'}
+  <h3>Lieferant hinzufügen oder ändern</h3><form class="f" id="of"><label>Lieferant<select name="supplier_id">${sups.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+  <label>Artikelnummer beim Lieferanten<input name="supplier_sku" required></label><label>EK netto (€)<input name="cost" type="number" step="0.01" min="0" required></label>
+  <label>Bestand<input name="stock" type="number" min="0" value="0"></label><label>Priorität<input name="priority" type="number" min="1" value="${offers.length+1}"></label>
+  <div class="row" style="align-self:end"><button>Speichern</button><button type="button" class="s" onclick="dlg.close()">Schließen</button></div></form>`;
+  g.showModal();
+  g.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Lieferant für dieses Produkt entfernen?')){await api('offers/'+b.dataset.del,{method:'DELETE'});g.close();route()}});
+  $('#of').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));await api('offers',{body:{product_id:pid,...f,cost_cents:Math.round(parseFloat(f.cost)*100)}});g.close();toast('Gespeichert');route()};
+}
+
+// ---------- Lieferanten ----------
+async function lieferanten(focus){
+  const d=await api('suppliers');
+  app.innerHTML=`<h1>Lieferanten</h1><p class="mut">Bestand und EK kommen per CSV-Datei (Spalten: Artikelnummer; Bestand; EK) oder automatisch über eine Feed-Adresse.</p>${supTable(d.stats)}
+  <div class="row" style="margin:12px 0 0"><button class="s" id="sync">Alle Feeds jetzt abgleichen</button><button class="s" id="neu">Neuen Lieferanten anlegen</button></div>
+  ${d.suppliers.map(s=>`<h2 id="lieferant-${s.id}">${esc(s.name)}</h2><div class="card"><form class="f" data-sup="${s.id}">
+   <label>Name<input name="name" value="${esc(s.name)}" required></label>
+   <label>Art<select name="kind"><option value="kern" ${s.kind==='kern'?'selected':''}>Kernvorrat (Hauptlieferant)</option><option value="partner" ${s.kind==='partner'?'selected':''}>Partner (Zubehör)</option></select></label>
+   <label>Bestell-E-Mail<input name="email" type="email" value="${esc(s.email||'')}"></label>
+   <label>Bestellweg<select name="order_channel">${['email','csv','api','manuell'].map(c=>`<option ${s.order_channel===c?'selected':''}>${c}</option>`).join('')}</select></label>
+   <label>Feed-Adresse (CSV)<input name="feed_url" value="${esc(s.feed_url||'')}" placeholder="https://…"></label>
+   <label>Versandkosten pro Paket (€)<input name="ship" type="number" step="0.01" min="0" value="${(s.ship_cost_cents/100).toFixed(2)}"></label>
+   <label>Lieferzeit Werktage von<input name="lead_min" type="number" min="0" value="${s.lead_min}"></label><label>bis<input name="lead_max" type="number" min="0" value="${s.lead_max}"></label>
+   <label>Aktiv<select name="active"><option value="1" ${s.active?'selected':''}>Ja</option><option value="0" ${s.active?'':'selected'}>Nein</option></select></label>
+   <label style="grid-column:1/-1">Notizen<input name="notes" value="${esc(s.notes||'')}"></label>
+   <div class="row"><button>Speichern</button><label class="btn s" style="color:inherit;flex-direction:row">CSV importieren<input type="file" accept=".csv,text/csv" data-imp="${s.id}" hidden></label></div></form></div>`).join('')}`;
+  app.querySelectorAll('form[data-sup]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));act('suppliers/'+f.dataset.sup,{...v,ship_cost_cents:Math.round(parseFloat(v.ship||0)*100),active:v.active==='1'})});
+  app.querySelectorAll('[data-imp]').forEach(i=>i.onchange=async()=>{const r=await api(`suppliers/${i.dataset.imp}/import`,{body:await i.files[0].text()});toast(`${r.matched} Artikel aktualisiert, ${r.unknown} unbekannt`);route()});
+  $('#sync').onclick=()=>act('sync',{},'Abgleich gestartet');
+  $('#neu').onclick=()=>{const n=prompt('Name des Lieferanten');if(!n)return;const id=n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');act('suppliers/'+id,{name:n,kind:'partner'},'Angelegt').then(()=>location.hash='lieferant-'+id)};
+  if(focus){const h=$('#lieferant-'+focus);h&&h.scrollIntoView()}
+}
+
+// ---------- Postausgang ----------
+async function postausgang(){
+  const rows=await api('outbox');
+  app.innerHTML=`<h1>Postausgang</h1><p class="mut">Alle Mails an Kundinnen und Lieferanten. Ohne eingerichteten Mail-Dienst bleiben sie hier liegen: Text kopieren, selbst verschicken, dann „Erledigt“.</p>
+  ${rows.length?`<div class="tw"><table><tr><th>Datum</th><th>An</th><th>Betreff</th><th>Status</th><th></th></tr>${rows.map(m=>`<tr><td>${dt(m.created_at)}</td><td>${esc(m.to_addr)}</td><td>${esc(m.subject)}${m.attachment_name?`<br><span class="sm mut">Anhang: ${esc(m.attachment_name)}</span>`:''}${m.error?`<br><span class="sm" style="color:var(--red)">${esc(m.error)}</span>`:''}</td><td>${pill(m.status==='wartet'?'offen':m.status==='fehler'?'problem':'versendet').replace(/>[^<]+</,'>'+({wartet:'Wartet',fehler:'Fehler',gesendet:'Gesendet'})[m.status]+'<')}</td>
+   <td><div class="row"><button class="s" data-show="${m.id}">Text</button>${m.status!=='gesendet'?`<button class="s" data-try="${m.id}">Senden</button><button class="s" data-done="${m.id}">Erledigt</button>`:''}</div></td></tr>`).join('')}</table></div>`:'<p class="mut">Noch keine Mails.</p>'}`;
+  app.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const m=rows.find(r=>r.id==b.dataset.show),g=$('#dlg');g.innerHTML=`<h2 style="margin-top:0">${esc(m.subject)}</h2><p class="sm mut">An: ${esc(m.to_addr)}</p><textarea readonly>${esc(m.body)}</textarea><div class="row" style="margin-top:10px"><button id="cp">Kopieren</button><button class="s" onclick="dlg.close()">Schließen</button></div>`;g.showModal();$('#cp').onclick=()=>{navigator.clipboard.writeText(m.body);toast('Kopiert')}});
+  app.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>act(`outbox/${b.dataset.try}/send`,{},'Gesendet'));
+  app.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>act(`outbox/${b.dataset.done}/done`,{},'Als erledigt markiert'));
+}
+
+// ---------- Router ----------
+async function route(){
+  const h=location.hash.slice(1)||'heute';$('#hd').hidden=false;
+  document.querySelectorAll('header nav a').forEach(a=>a.classList.toggle('on',h.startsWith(a.getAttribute('href').slice(1))||(h.startsWith('bestellung-')&&a.hash==='#bestellungen')||(h.startsWith('produkt-')&&a.hash==='#produkte')||(h.startsWith('lieferant-')&&a.hash==='#lieferanten')));
+  try{
+    if(h.startsWith('bestellung-'))await bestellung(h.slice(11));
+    else if(h.startsWith('bestellungen'))await bestellungen();
+    else if(h.startsWith('produkt-'))await produkte(h.slice(8));
+    else if(h==='produkte')await produkte();
+    else if(h.startsWith('lieferant-'))await lieferanten(h.slice(10));
+    else if(h==='lieferanten')await lieferanten();
+    else if(h==='postausgang')await postausgang();
+    else await heute();
+  }catch(e){if(e.message!=='login')console.error(e)}
+}
+app.addEventListener('click',e=>{const r=e.target.closest('tr[data-href]');if(r&&!e.target.closest('a,button,input'))location.hash=r.dataset.href});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
